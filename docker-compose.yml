@@ -1,0 +1,43 @@
+
+#ce fichier docker-compose.yml définit les services pour une application fullstack avec un frontend, un backend et une base de données MongoDB. Chaque service est configuré avec son propre conteneur, ports exposés, dépendances et réseau partagé.
+services:
+# Le service "frontend" est défini pour construire l'image à partir du répertoire "./frontend". Il expose le port 3000 et dépend du service "backend". Il est connecté au réseau "fullstack-network".
+  frontend:
+  #configuration du service frontend
+    container_name: frontend
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - fullstack-network
+# Le service "backend" est défini pour construire l'image à partir du répertoire "./backend". Il expose le port 4000 et dépend du service "mongo". Il est également connecté au réseau "fullstack-network".
+  backend:
+    #configuration du service backend
+    container_name: backend
+    build: ./backend2
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+    restart: on-failure
+    command: sh -c "sleep 10 && npm start"
+    networks:
+      - fullstack-network
+# Le service "mongo" utilise l'image officielle de MongoDB version 4. Il monte un volume local pour persister les données de la base de données et expose le port 27017. Il est connecté au réseau "fullstack-network".
+  mongo:
+  #configuration du service mongo
+    container_name: mongo
+    image: mongo:4
+    volumes:
+      - ./data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - fullstack-network
+# Le réseau "fullstack-network" est défini avec le pilote "bridge", ce qui permet aux conteneurs de communiquer entre eux tout en étant isolés du réseau de l'hôte.
+networks:
+  fullstack-network:
+    driver: bridge
+    
